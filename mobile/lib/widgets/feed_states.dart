@@ -231,7 +231,9 @@ class FeedErrorState extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  'Start backend: python -m jobfeed.server\nEndpoint: $baseUrl/jobs',
+                  baseUrl.isEmpty
+                      ? 'Start backend: python -m jobfeed.server\nEndpoint: (not configured)'
+                      : 'Start backend: python -m jobfeed.server\nEndpoint: $baseUrl/jobs',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 12,

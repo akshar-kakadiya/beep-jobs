@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: beep-jobs-api
+    runtime: python
+    plan: free
+    buildCommand: python -c "from jobfeed import feed, server; assert len(feed.load(server.DATA_PATH)) > 0"
+    startCommand: python -m jobfeed.server
+    healthCheckPath: /jobs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9

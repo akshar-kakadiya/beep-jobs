@@ -8,6 +8,7 @@ A fresher-friendly Job Feed application consisting of a Python standard-library 
 - `data/jobs.json` — Sample dataset of 325 job postings
 - `tests/test_feed.py` — Backend unit tests
 - `mobile/` — Flutter mobile & web application (models, API client, state controller, responsive UI, tests)
+- `render.yaml` — Render Blueprint configuration for deploying the Python API
 - `NOTES.md` — Implementation notes for the backend fixes and API
 
 ## Setup
@@ -29,7 +30,7 @@ Run from the repository root:
 python -m jobfeed.server
 ```
 
-The API listens on `http://0.0.0.0:8000` (accessible locally at `http://127.0.0.1:8000`).
+The API reads `PORT` from the environment (default `8000`), binds to `0.0.0.0`, and includes CORS headers for `GET` and `OPTIONS` requests.
 
 Example request:
 ```text
@@ -58,13 +59,10 @@ Results are JSON arrays sorted by `posted_on` newest first.
    ```
 
 ### Configuring the API Base URL
-- **Android emulator:** defaults to `http://10.0.2.2:8000`
-- **Flutter Web / desktop / iOS simulator:** defaults to `http://127.0.0.1:8000`
+- **Production builds (`--dart-define`):** pass `--dart-define=API_BASE_URL=https://<your-api-domain>` (required for production Flutter Web builds, which do not fall back to `localhost`).
+- **Android emulator (dev):** defaults to `http://10.0.2.2:8000`
+- **Flutter Web / desktop / iOS simulator (dev):** defaults to `http://127.0.0.1:8000`
 - **Physical device (LAN):** pass `--dart-define=API_BASE_URL=http://<YOUR_PC_LAN_IP>:8000` or tap the top-right settings button in the app and select **Physical Device (LAN)**
-- **Flutter Web local dev (CORS):** since the minimal Python `server.py` does not emit CORS headers, launch Chrome with:
-  ```bash
-  flutter run -d chrome --web-browser-flag "--disable-web-security"
-  ```
 
 ## Running Tests
 
@@ -82,21 +80,29 @@ flutter test
 
 ## Deployment
 
-### Backend API
-1. Deploy the repository root (`jobfeed/` and `data/jobs.json`) to a Python 3.11+ host (e.g., Render, Railway, Fly.io, or a VPS).
-2. Start the server with `python -m jobfeed.server` (listens on `0.0.0.0:8000`).
-3. Place a reverse proxy (such as Nginx or Caddy) in front of port `8000` for HTTPS termination and CORS headers if hosting a separate Flutter Web origin.
+### 1. Deploy Backend API to Render (`render.yaml`)
+The repository includes [render.yaml](render.yaml) configured for a Render Python Web Service:
+- **Runtime:** Python 3.11.9
+- **Build command:** verifies `jobfeed` and `data/jobs.json` load cleanly
+- **Start command:** `python -m jobfeed.server` (binds `0.0.0.0:$PORT` with CORS enabled for `GET` and `OPTIONS`)
+- **Health check:** `GET /jobs`
 
-### Flutter Android Release APK
+Steps:
+1. Push this repository to GitHub.
+2. In Render, choose **New + → Blueprint** (or **New Web Service**) and connect the repository.
+3. Deploy — Render automatically supplies `PORT` and exposes your API URL (e.g. `https://beep-jobs-api.onrender.com`).
+
+### 2. Deploy Flutter Web (Production)
+Build the release web bundle with your deployed Render API URL:
 ```bash
 cd mobile
-flutter build apk --release --dart-define=API_BASE_URL=https://<your-api-domain>
+flutter build web --release --dart-define=API_BASE_URL=https://beep-jobs-api.onrender.com
+```
+Deploy the generated `mobile/build/web/` directory to Render Static Sites, Vercel, Netlify, Cloudflare Pages, or GitHub Pages.
+
+### 3. Build Flutter Android Release APK
+```bash
+cd mobile
+flutter build apk --release --dart-define=API_BASE_URL=https://beep-jobs-api.onrender.com
 ```
 Output: `mobile/build/app/outputs/flutter-apk/app-release.apk`.
-
-### Flutter Web Build
-```bash
-cd mobile
-flutter build web --release --dart-define=API_BASE_URL=https://<your-api-domain>
-```
-Deploy the generated `mobile/build/web/` directory to any static host (Vercel, Netlify, Cloudflare Pages, or GitHub Pages).

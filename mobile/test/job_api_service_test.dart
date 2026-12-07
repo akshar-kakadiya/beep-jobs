@@ -84,5 +84,23 @@ void main() {
         ),
       );
     });
+
+    test('fetchJobs throws JobApiException when baseUrl is empty', () async {
+      final service = JobApiService(
+        client: MockClient((_) async => http.Response('[]', 200)),
+        baseUrl: '',
+      );
+
+      expect(
+        () => service.fetchJobs(),
+        throwsA(
+          isA<JobApiException>().having(
+            (e) => e.message,
+            'message',
+            contains('API_BASE_URL'),
+          ),
+        ),
+      );
+    });
   });
 }

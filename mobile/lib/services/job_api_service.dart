@@ -79,6 +79,12 @@ class JobApiService {
     String? query,
     bool fresherOnly = true,
   }) async {
+    if (_baseUrl.isEmpty || !ApiConfig.isValidBaseUrl(_baseUrl)) {
+      throw const JobApiException(
+        'API base URL is not configured. Build with --dart-define=API_BASE_URL=https://<your-api> or set a Server URL.',
+      );
+    }
+
     final uri = buildJobsUri(
       city: city,
       query: query,

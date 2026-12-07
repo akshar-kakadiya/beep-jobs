@@ -1,5 +1,6 @@
 import 'package:beep_job_feed/core/config/api_config.dart';
 import 'package:beep_job_feed/models/job.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -67,6 +68,41 @@ void main() {
       expect(ApiConfig.isValidBaseUrl('https://api.beep.dev'), isTrue);
       expect(ApiConfig.isValidBaseUrl('ftp://127.0.0.1:8000'), isFalse);
       expect(ApiConfig.isValidBaseUrl('not-a-url'), isFalse);
+    });
+
+    test('does not default to localhost in production web builds', () {
+      expect(
+        ApiConfig.resolveDefaultBaseUrl(
+          isWeb: true,
+          isRelease: true,
+          envBaseUrl: '',
+        ),
+        isEmpty,
+      );
+      expect(
+        ApiConfig.resolveDefaultBaseUrl(
+          isWeb: true,
+          isRelease: true,
+          envBaseUrl: 'https://beep-jobs-api.onrender.com/',
+        ),
+        'https://beep-jobs-api.onrender.com',
+      );
+      expect(
+        ApiConfig.resolveDefaultBaseUrl(
+          isWeb: true,
+          isRelease: false,
+          envBaseUrl: '',
+        ),
+        ApiConfig.localhostBaseUrl,
+      );
+      expect(
+        ApiConfig.resolveDefaultBaseUrl(
+          isWeb: false,
+          isRelease: true,
+          platform: TargetPlatform.android,
+        ),
+        ApiConfig.androidEmulatorBaseUrl,
+      );
     });
   });
 }
