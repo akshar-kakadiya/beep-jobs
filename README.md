@@ -92,13 +92,22 @@ Steps:
 2. In Render, choose **New + → Blueprint** (or **New Web Service**) and connect the repository.
 3. Deploy — Render automatically supplies `PORT` and exposes your API URL (e.g. `https://beep-jobs-api.onrender.com`).
 
-### 2. Deploy Flutter Web (Production)
-Build the release web bundle with your deployed Render API URL:
+### 2. Deploy Flutter Web on Netlify (`netlify.toml`)
+The repository includes [netlify.toml](netlify.toml) and [scripts/netlify-build.sh](scripts/netlify-build.sh) configured for Netlify:
+- **Build command:** `bash scripts/netlify-build.sh` (installs/uses Flutter `stable` SDK and runs `flutter build web --release --dart-define=API_BASE_URL=https://beep-jobs-api.onrender.com`)
+- **Publish directory:** `mobile/build/web`
+- **SPA routing:** `/* -> /index.html` (`200` rewrite in `netlify.toml`)
+
+Steps:
+1. In Netlify, choose **Add new site → Import an existing project** and connect the GitHub repository.
+2. Netlify automatically detects `netlify.toml` (override `API_BASE_URL` in Site Environment Variables if needed).
+3. Deploy — Netlify builds `mobile/build/web` and serves the app pointing to `https://beep-jobs-api.onrender.com`.
+
+Manual local release build:
 ```bash
 cd mobile
 flutter build web --release --dart-define=API_BASE_URL=https://beep-jobs-api.onrender.com
 ```
-Deploy the generated `mobile/build/web/` directory to Render Static Sites, Vercel, Netlify, Cloudflare Pages, or GitHub Pages.
 
 ### 3. Build Flutter Android Release APK
 ```bash

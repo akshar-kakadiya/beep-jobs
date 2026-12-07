@@ -1,11 +1,11 @@
 {
-    "name": "beep_job_feed",
-    "short_name": "beep_job_feed",
+    "name": "Beep Jobs",
+    "short_name": "Beep Jobs",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F6F8FC",
+    "theme_color": "#3F46E1",
+    "description": "Beep Jobs — Fresher-friendly job opportunities and internships.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
