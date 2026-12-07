@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+
+# Build & distribution outputs
+build/
+dist/
+**/build/
+*.apk
+*.aab
+*.ipa
+
+# Flutter / Dart
+.dart_tool/
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/.dart_tool/
+**/ephemeral/
+**/GeneratedPluginRegistrant.*
+**/ios/Flutter/.last_build_id
+coverage/
+
+# Android / Gradle / Kotlin
+**/.gradle/
+**/.kotlin/
+**/.cxx/
+**/local.properties
+**/captures/
+
+# IDEs & Editors
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Secrets & Signing Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
